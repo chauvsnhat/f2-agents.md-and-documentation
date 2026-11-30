@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+results/.tmp/
+benchmark-app/.sandbox-runs/
+*.xlsx
+*.zip
+.DS_Store

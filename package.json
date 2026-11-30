@@ -1,0 +1,26 @@
+{
+  "name": "awad-f2-agents-md-study",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Measured study on the effect of AGENTS.md on first-attempt pass rate and input tokens across 10 web-app coding tasks",
+  "scripts": {
+    "measure": "tsx harness/run.ts --mode replay",
+    "measure:live": "tsx harness/run.ts --mode live",
+    "harness:test": "vitest run --config harness/vitest.config.ts",
+    "app:dev": "pnpm --dir benchmark-app dev",
+    "app:build": "pnpm --dir benchmark-app build",
+    "app:test": "pnpm --dir benchmark-app test",
+    "app:typecheck": "pnpm --dir benchmark-app typecheck"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
+

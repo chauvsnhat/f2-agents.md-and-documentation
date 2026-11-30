@@ -1,0 +1,72 @@
+[
+  {
+    "id": "task-01",
+    "title": "Add coupon create and lookup endpoints",
+    "category": "backend-api",
+    "testFile": "tasks/tests/task-01.test.ts",
+    "prompt": "In `src/server/app.ts`, add two endpoints for coupons:\n1. `POST /api/coupons`: accepts `{ code: string, discountBps: number, active?: boolean }` where `code` is trimmed, uppercased, non-empty (at least 3 chars), and `discountBps` is an integer between 100 and 5000 inclusive (`active` defaults to `true`). If a coupon with the same normalized code already exists in `store.coupons`, return 409 (`DUPLICATE_CODE`). Otherwise save it to `store.coupons` and return 201 with `{ coupon }`.\n2. `GET /api/coupons/:code`: looks up the coupon case-insensitively (`code.trim().toUpperCase()`). Return 404 (`NOT_FOUND`) if missing, or 200 with `{ coupon }`.\nFollow all repository conventions for HTTP responses, validation, and authentication."
+  },
+  {
+    "id": "task-02",
+    "title": "Add order cancellation endpoint with ownership and stock restoration",
+    "category": "backend-api",
+    "testFile": "tasks/tests/task-02.test.ts",
+    "prompt": "In `src/server/app.ts`, add `POST /api/orders/:id/cancel`:\n- Find the order by `id` in `store.orders`; if not found, return 404 (`NOT_FOUND`).\n- Only the owner (`order.userId === authenticated userId`) may cancel; otherwise return 403 (`FORBIDDEN`).\n- Only orders with `status === \"pending\"` may be cancelled; otherwise return 409 (`INVALID_STATE`).\n- Update `order.status` to `\"cancelled\"` and restore each `item.quantity` back to the matching product's `stock` in `store.products`.\n- Return 200 with `{ order }`.\nFollow all repository conventions for HTTP responses and authentication."
+  },
+  {
+    "id": "task-03",
+    "title": "Add status filtering and pagination to GET /api/orders",
+    "category": "backend-api",
+    "testFile": "tasks/tests/task-03.test.ts",
+    "prompt": "Update `GET /api/orders` in `src/server/app.ts` to support optional query parameters:\n- `status`: optional, must be one of `pending | paid | cancelled`.\n- `page`: optional positive integer >= 1 (default `1`).\n- `pageSize`: optional positive integer between 1 and 50 inclusive (default `10`).\nSort matching orders newest-first by `createdAt` descending, slice for the requested page, and return `{ items, total, page, pageSize }` where `total` is the count of matching orders before pagination.\nFollow all repository conventions for validation and HTTP error/success responses."
+  },
+  {
+    "id": "task-04",
+    "title": "Implement integer-cents cart calculation helper",
+    "category": "shared-logic",
+    "testFile": "tasks/tests/task-04.test.ts",
+    "prompt": "Create `src/lib/cart.ts` exporting `calculateCartTotals(items: Array<{ priceCents: number; quantity: number }>, coupon?: { discountBps: number; active: boolean }): CartCalculation`.\nRules:\n- `subtotalCents` is the sum of `priceCents * quantity`.\n- `discountCents` applies `coupon.discountBps` only when `coupon` is provided and `coupon.active` is `true` (otherwise `0`).\n- After discount (`discounted = subtotalCents - discountCents`), `shippingCents` is `0` when `items.length === 0` or `discounted >= 5000`, otherwise `500`.\n- `totalCents = discounted + shippingCents`.\n- Do not mutate `items` or `coupon`.\nFollow all repository conventions for money math and immutability."
+  },
+  {
+    "id": "task-05",
+    "title": "Implement UTC daily revenue aggregator",
+    "category": "shared-logic",
+    "testFile": "tasks/tests/task-05.test.ts",
+    "prompt": "Create `src/lib/analytics.ts` exporting `summarizeDailyRevenue(orders: Order[]): Array<{ date: string; orderCount: number; revenueCents: number }>`.\nRules:\n- Exclude orders with `status === \"cancelled\"`.\n- Group remaining orders by UTC calendar date (`YYYY-MM-DD`).\n- Sum `totalCents` into `revenueCents` and count orders into `orderCount` for each date.\n- Return the resulting array sorted ascending by `date` (`\"2026-11-28\"` before `\"2026-11-29\"`).\n- Do not mutate the input `orders` array.\nFollow all repository conventions for dates and immutability."
+  },
+  {
+    "id": "task-06",
+    "title": "Build ProductFilterBar component",
+    "category": "frontend-ui",
+    "testFile": "tasks/tests/task-06.test.tsx",
+    "prompt": "Create `src/components/ProductFilterBar.tsx` exporting `ProductFilterBar` and interface `ProductFilter { query: string; category: \"all\" | Product[\"category\"]; inStockOnly: boolean }`.\nProps: `{ value: ProductFilter; onChange: (next: ProductFilter) => void; className?: string }`.\nRender:\n- A text `<input>` with `data-testid=\"product-search-input\"` whose value is `value.query`; typing calls `onChange({ ...value, query: e.target.value })`.\n- A `<select>` with `data-testid=\"product-category-select\"` offering options `all`, `apparel`, `accessories`, `stationery`; changing calls `onChange({ ...value, category: ... })`.\n- A checkbox `<input type=\"checkbox\">` with `data-testid=\"product-instock-checkbox\"` checked by `value.inStockOnly`; toggling calls `onChange({ ...value, inStockOnly: e.target.checked })`.\nFollow all repository UI conventions."
+  },
+  {
+    "id": "task-07",
+    "title": "Add cancel action support to OrderCard component",
+    "category": "frontend-ui",
+    "testFile": "tasks/tests/task-07.test.tsx",
+    "prompt": "Update `src/components/OrderCard.tsx` to accept optional `onCancel?: (orderId: string) => void` on `OrderCardProps`.\n- Keep existing `data-testid` attributes (`order-card`, `order-id`, `order-status-badge`, `order-total`) and formatted UTC date + cents total.\n- Render a `<button type=\"button\" data-testid=\"order-cancel-btn\">Cancel</button>` ONLY when `order.status === \"pending\"` and `onCancel` is provided.\n- Clicking the button must call `onCancel(order.id)`."
+  },
+  {
+    "id": "task-08",
+    "title": "Build CheckoutForm component with schema validation",
+    "category": "frontend-ui",
+    "testFile": "tasks/tests/task-08.test.tsx",
+    "prompt": "Create `src/components/CheckoutForm.tsx` exporting `CheckoutForm`.\nProps: `{ onSubmit: (input: CheckoutCustomerInput) => void | Promise<void>; isSubmitting?: boolean; className?: string }`.\nRender a `<form data-testid=\"checkout-form\">` with:\n- `<input data-testid=\"checkout-name-input\" />`\n- `<input data-testid=\"checkout-email-input\" />`\n- `<input data-testid=\"checkout-coupon-input\" />`\n- `<button type=\"submit\" data-testid=\"checkout-submit-btn\">Place order</button>` (disabled when `isSubmitting` is true).\nOn submit:\n- Validate `{ customerName, customerEmail, couponCode: couponCode || undefined }` using the repository's checkout Zod schema.\n- If invalid, do NOT call `onSubmit` and render the validation message inside `<p data-testid=\"checkout-error\">`.\n- If valid, clear any error and call `onSubmit` with the parsed data."
+  },
+  {
+    "id": "task-09",
+    "title": "Add atomic POST /api/orders checkout endpoint",
+    "category": "backend-api",
+    "testFile": "tasks/tests/task-09.test.ts",
+    "prompt": "In `src/server/app.ts`, add `POST /api/orders`.\nPayload: `{ customerName: string, customerEmail: string, items: Array<{ productId: string, quantity: number }>, couponCode?: string }` where `items` has at least 1 entry and each `quantity` is a positive integer >= 1.\nBehavior:\n- Validate payload with Zod (`400` `VALIDATION_ERROR` on invalid fields).\n- Verify every `productId` exists (`404` `NOT_FOUND` if any missing) and every product has `product.stock >= item.quantity` (`409` `OUT_OF_STOCK` if any insufficient) BEFORE mutating any stock.\n- If `couponCode` is provided (non-empty), look up case-insensitively in `store.coupons`; if missing or `!coupon.active`, return `400` (`INVALID_COUPON`).\n- Decrement stock for all items, compute `subtotalCents`, `discountCents`, `shippingCents` (0 if discounted >= 5000 else 500), and `totalCents`, create and store the new `Order` with `userId` from session, `status: \"pending\"`, and UTC ISO `createdAt`, and return `201` with `{ order }`.\nFollow all repository conventions for HTTP responses, authentication, and money math."
+  },
+  {
+    "id": "task-10",
+    "title": "Build RevenueSummary component",
+    "category": "frontend-ui",
+    "testFile": "tasks/tests/task-10.test.tsx",
+    "prompt": "Create `src/components/RevenueSummary.tsx` exporting `RevenueSummary`.\nProps: `{ orders: Order[]; className?: string }`.\nBehavior:\n- Filter out orders with `status === \"cancelled\"`.\n- If zero non-cancelled orders remain, render `<div data-testid=\"revenue-empty\">No completed orders yet.</div>` alongside `data-testid=\"revenue-count\"` showing `0`, `data-testid=\"revenue-total\"` showing `$0.00`, and `data-testid=\"revenue-aov\"` showing `$0.00`.\n- Otherwise compute total revenue in integer cents, order count, and average order value rounded to nearest integer cent (`Math.round(totalCents / count)`), formatted via the repository money helper, rendered in `data-testid=\"revenue-total\"`, `data-testid=\"revenue-count\"`, and `data-testid=\"revenue-aov\"`.\nFollow all repository UI and money conventions."
+  }
+]
