@@ -16,5 +16,8 @@
 | **Total** | | **100** | **`[FILL]`** | |
 
 ## What We Did Not Manage
-- `[FILL honestly — e.g., We evaluated single-turn generation on one Gemini model rather than multi-turn tool-using coding agents across multiple model families.]`
+- We evaluated single-turn generation on one model (`gemini-3.8-flash`) at one thinking level (`LOW`), not multi-turn coding agents that can read files and run tests, and not other model families.
+- We could not measure the effect at the model's default thinking level: in a trial, most responses were cut off at the 16,384-token output cap, and raising the cap was outside our budget for 100 calls.
+- The +20 pp gap comes from 2 of 10 tasks, and 5 runs give an IQR of 0, so the spread estimate is coarse.
+- The hidden tests check the same conventions `AGENTS.md` documents, and the same team wrote both.
 
