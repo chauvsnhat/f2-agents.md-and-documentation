@@ -1,0 +1,277 @@
+{
+  "generatedAt": "2026-12-18T10:32:15.634Z",
+  "mode": "replay",
+  "model": "gemini-3.8-flash",
+  "runsCount": 5,
+  "tasksCount": 10,
+  "baseline": {
+    "runs": [
+      {
+        "runIndex": 1,
+        "condition": "baseline",
+        "passedTasks": 8,
+        "totalTasks": 10,
+        "passRatePct": 80,
+        "meanInputTokens": 4897.3,
+        "totalInputTokens": 48973,
+        "totalOutputTokens": 6713,
+        "totalThoughtsTokens": 1712,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 2,
+        "condition": "baseline",
+        "passedTasks": 9,
+        "totalTasks": 10,
+        "passRatePct": 90,
+        "meanInputTokens": 4897.3,
+        "totalInputTokens": 48973,
+        "totalOutputTokens": 6525,
+        "totalThoughtsTokens": 3726,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 3,
+        "condition": "baseline",
+        "passedTasks": 8,
+        "totalTasks": 10,
+        "passRatePct": 80,
+        "meanInputTokens": 4897.3,
+        "totalInputTokens": 48973,
+        "totalOutputTokens": 6552,
+        "totalThoughtsTokens": 6056,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 4,
+        "condition": "baseline",
+        "passedTasks": 8,
+        "totalTasks": 10,
+        "passRatePct": 80,
+        "meanInputTokens": 4897.3,
+        "totalInputTokens": 48973,
+        "totalOutputTokens": 6421,
+        "totalThoughtsTokens": 2527,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 5,
+        "condition": "baseline",
+        "passedTasks": 8,
+        "totalTasks": 10,
+        "passRatePct": 80,
+        "meanInputTokens": 4897.3,
+        "totalInputTokens": 48973,
+        "totalOutputTokens": 6425,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      }
+    ],
+    "passRatePct": {
+      "min": 80,
+      "q1": 80,
+      "median": 80,
+      "q3": 80,
+      "iqr": 0,
+      "max": 90,
+      "mean": 82
+    },
+    "inputTokensPerTask": {
+      "min": 4897.3,
+      "q1": 4897.3,
+      "median": 4897.3,
+      "q3": 4897.3,
+      "iqr": 0,
+      "max": 4897.3,
+      "mean": 4897.3
+    }
+  },
+  "treatment": {
+    "runs": [
+      {
+        "runIndex": 1,
+        "condition": "treatment",
+        "passedTasks": 10,
+        "totalTasks": 10,
+        "passRatePct": 100,
+        "meanInputTokens": 5585.3,
+        "totalInputTokens": 55853,
+        "totalOutputTokens": 6677,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 2,
+        "condition": "treatment",
+        "passedTasks": 10,
+        "totalTasks": 10,
+        "passRatePct": 100,
+        "meanInputTokens": 5585.3,
+        "totalInputTokens": 55853,
+        "totalOutputTokens": 6933,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 3,
+        "condition": "treatment",
+        "passedTasks": 10,
+        "totalTasks": 10,
+        "passRatePct": 100,
+        "meanInputTokens": 5585.3,
+        "totalInputTokens": 55853,
+        "totalOutputTokens": 6462,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 4,
+        "condition": "treatment",
+        "passedTasks": 9,
+        "totalTasks": 10,
+        "passRatePct": 90,
+        "meanInputTokens": 5585.3,
+        "totalInputTokens": 55853,
+        "totalOutputTokens": 6698,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      },
+      {
+        "runIndex": 5,
+        "condition": "treatment",
+        "passedTasks": 10,
+        "totalTasks": 10,
+        "passRatePct": 100,
+        "meanInputTokens": 5585.3,
+        "totalInputTokens": 55853,
+        "totalOutputTokens": 6613,
+        "totalThoughtsTokens": 0,
+        "truncatedResponses": 0
+      }
+    ],
+    "passRatePct": {
+      "min": 90,
+      "q1": 100,
+      "median": 100,
+      "q3": 100,
+      "iqr": 0,
+      "max": 100,
+      "mean": 98
+    },
+    "inputTokensPerTask": {
+      "min": 5585.3,
+      "q1": 5585.3,
+      "median": 5585.3,
+      "q3": 5585.3,
+      "iqr": 0,
+      "max": 5585.3,
+      "mean": 5585.3
+    }
+  },
+  "delta": {
+    "medianPassRatePctPoints": 20,
+    "medianExtraInputTokensPerTask": 688
+  },
+  "perTask": [
+    {
+      "taskId": "task-01",
+      "title": "Add coupon create and lookup endpoints",
+      "baselinePasses": 0,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4911,
+      "treatmentMedianInputTokens": 5599,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-02",
+      "title": "Add order cancellation endpoint with ownership and stock restoration",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4866,
+      "treatmentMedianInputTokens": 5554,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-03",
+      "title": "Add status filtering and pagination to GET /api/orders",
+      "baselinePasses": 1,
+      "treatmentPasses": 4,
+      "baselineMedianInputTokens": 4843,
+      "treatmentMedianInputTokens": 5531,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-04",
+      "title": "Implement integer-cents cart calculation helper",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4898,
+      "treatmentMedianInputTokens": 5586,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-05",
+      "title": "Implement UTC daily revenue aggregator",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4860,
+      "treatmentMedianInputTokens": 5548,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-06",
+      "title": "Build ProductFilterBar component",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4923,
+      "treatmentMedianInputTokens": 5611,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-07",
+      "title": "Add cancel action support to OrderCard component",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4833,
+      "treatmentMedianInputTokens": 5521,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-08",
+      "title": "Build CheckoutForm component with schema validation",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4925,
+      "treatmentMedianInputTokens": 5613,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-09",
+      "title": "Add atomic POST /api/orders checkout endpoint",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 5011,
+      "treatmentMedianInputTokens": 5699,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    },
+    {
+      "taskId": "task-10",
+      "title": "Build RevenueSummary component",
+      "baselinePasses": 5,
+      "treatmentPasses": 5,
+      "baselineMedianInputTokens": 4903,
+      "treatmentMedianInputTokens": 5591,
+      "baselineTruncated": 0,
+      "treatmentTruncated": 0
+    }
+  ]
+}
