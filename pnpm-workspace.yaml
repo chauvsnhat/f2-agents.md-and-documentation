@@ -2,3 +2,11 @@ packages:
   - "."
   - "benchmark-app"
 
+# pnpm 11 fails `pnpm install` (and every `pnpm <script>`) while these build
+# scripts are undecided. None is needed: esbuild ships its binary as an
+# optional platform package, and the harness/app tests pass without them.
+allowBuilds:
+  "@google/genai": false
+  esbuild: false
+  protobufjs: false
+

@@ -3,9 +3,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { buildTaskPrompt } from "../prompt.ts";
+import { buildSummary } from "../run.ts";
 import { runTaskInSandbox } from "../sandbox.ts";
 import { computeSpread } from "../stats.ts";
-import type { TaskSpec } from "../types.ts";
+import type { Condition, RunRecord, TaskSpec } from "../types.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, "..", "..");
@@ -26,6 +27,64 @@ describe("harness stats", () => {
       max: 80,
       mean: 60,
     });
+  });
+});
+
+describe("harness summary truncation accounting", () => {
+  function fakeRecord(
+    condition: Condition,
+    taskId: string,
+    passed: boolean,
+    finishReason?: string,
+    thoughtsTokenCount?: number
+  ): RunRecord {
+    return {
+      schemaVersion: 1,
+      runIndex: 1,
+      condition,
+      taskId,
+      model: "test-model",
+      temperature: 0.2,
+      ...(finishReason ? { finishReason } : {}),
+      agentsMdIncluded: condition === "treatment",
+      agentsMdSha256: null,
+      systemInstruction: "",
+      prompt: "",
+      rawResponseText: "",
+      usageMetadata: {
+        promptTokenCount: 100,
+        candidatesTokenCount: 10,
+        totalTokenCount: 110,
+        cachedContentTokenCount: 0,
+        ...(thoughtsTokenCount !== undefined ? { thoughtsTokenCount } : {}),
+      },
+      generatedFiles: [],
+      testResult: { passed, exitCode: passed ? 0 : 1, numPassedTests: 0, numFailedTests: 0, durationMs: 0 },
+      recordedAt: "2026-12-18T00:00:00.000Z",
+    };
+  }
+
+  it("counts MAX_TOKENS responses and thinking tokens per run and per task, tolerating old logs", () => {
+    const twoTasks = tasks.slice(0, 2);
+    const summary = buildSummary(
+      [
+        fakeRecord("baseline", twoTasks[0].id, false, "MAX_TOKENS", 500),
+        fakeRecord("baseline", twoTasks[1].id, true, "STOP", 300),
+        // Older log format: no finishReason, no thoughtsTokenCount.
+        fakeRecord("treatment", twoTasks[0].id, true),
+        fakeRecord("treatment", twoTasks[1].id, true, "STOP", 200),
+      ],
+      twoTasks,
+      "replay",
+      "test-model"
+    );
+
+    expect(summary.baseline.runs[0].truncatedResponses).toBe(1);
+    expect(summary.baseline.runs[0].totalThoughtsTokens).toBe(800);
+    expect(summary.treatment.runs[0].truncatedResponses).toBe(0);
+    expect(summary.treatment.runs[0].totalThoughtsTokens).toBe(200);
+    expect(summary.perTask[0].baselineTruncated).toBe(1);
+    expect(summary.perTask[0].treatmentTruncated).toBe(0);
   });
 });
 

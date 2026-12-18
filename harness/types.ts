@@ -18,6 +18,8 @@ export interface UsageMetadataRecord {
   candidatesTokenCount: number;
   totalTokenCount: number;
   cachedContentTokenCount: number;
+  /** Thinking tokens (billed as output and counted against maxOutputTokens). Absent in older logs. */
+  thoughtsTokenCount?: number;
 }
 
 export interface TestExecutionResult {
@@ -36,6 +38,11 @@ export interface RunRecord {
   taskId: string;
   model: string;
   temperature: number;
+  /** Generation settings held fixed across conditions. Absent in older logs. */
+  maxOutputTokens?: number;
+  thinkingLevel?: string | null;
+  /** Candidate finish reason, e.g. STOP or MAX_TOKENS (truncated). Absent in older logs. */
+  finishReason?: string;
   agentsMdIncluded: boolean;
   agentsMdSha256: string | null;
   systemInstruction: string;
@@ -67,6 +74,9 @@ export interface RunAggregate {
   meanInputTokens: number;
   totalInputTokens: number;
   totalOutputTokens: number;
+  totalThoughtsTokens: number;
+  /** Responses that stopped with finishReason MAX_TOKENS (output cut off, graded as a failure). */
+  truncatedResponses: number;
 }
 
 export interface SummaryReport {
@@ -96,6 +106,8 @@ export interface SummaryReport {
     treatmentPasses: number;
     baselineMedianInputTokens: number;
     treatmentMedianInputTokens: number;
+    baselineTruncated: number;
+    treatmentTruncated: number;
   }>;
 }
 

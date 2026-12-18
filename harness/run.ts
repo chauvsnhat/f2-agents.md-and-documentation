@@ -7,7 +7,13 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { callGeminiSingleTurn, parseGeminiFilesJson } from "./gemini.ts";
+import {
+  callGeminiSingleTurn,
+  DEFAULT_MAX_OUTPUT_TOKENS,
+  parseGeminiFilesJson,
+  THINKING_LEVELS,
+  type ThinkingLevelName,
+} from "./gemini.ts";
 import { buildTaskPrompt } from "./prompt.ts";
 import { runTaskInSandbox } from "./sandbox.ts";
 import { computeSpread, round2 } from "./stats.ts";
@@ -24,6 +30,8 @@ interface CliOptions {
   runs: number;
   model: string;
   temperature: number;
+  maxOutputTokens: number;
+  thinkingLevel: ThinkingLevelName | null;
   delayMs: number;
   maxCalls: number;
   resume: boolean;
@@ -40,6 +48,10 @@ Options:
   --runs <number>        Number of independent runs per condition (default: 5)
   --model <id>           Gemini model ID (default: env GEMINI_MODEL or gemini-3.8-flash)
   --temperature <num>    Sampling temperature (default: 0.2)
+  --max-output-tokens <n>
+                         Output token cap incl. thinking tokens (default: env GEMINI_MAX_OUTPUT_TOKENS or ${DEFAULT_MAX_OUTPUT_TOKENS})
+  --thinking-level <lvl> ${THINKING_LEVELS.join(" | ")} | default
+                         Fixed thinking level for both conditions (default: env GEMINI_THINKING_LEVEL or model default)
   --delay-ms <ms>        Delay between live API calls in ms (default: 1200)
   --max-calls <number>   Hard safety cap on live API calls (default: 120)
   --tasks <ids|all>      Comma-separated task IDs, e.g. task-01,task-04 (default: all)
@@ -53,6 +65,11 @@ function parseArgs(argv: string[]): CliOptions {
   let runs = 5;
   let model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
   let temperature = 0.2;
+  let maxOutputTokens = parsePositiveInt(
+    process.env.GEMINI_MAX_OUTPUT_TOKENS,
+    DEFAULT_MAX_OUTPUT_TOKENS
+  );
+  let thinkingLevel = parseThinkingLevel(process.env.GEMINI_THINKING_LEVEL);
   let delayMs = 1200;
   let maxCalls = 120;
   let resume = false;
@@ -78,6 +95,12 @@ function parseArgs(argv: string[]): CliOptions {
     } else if (arg === "--temperature" && next) {
       temperature = Number.parseFloat(next);
       i++;
+    } else if (arg === "--max-output-tokens" && next) {
+      maxOutputTokens = parsePositiveInt(next, DEFAULT_MAX_OUTPUT_TOKENS);
+      i++;
+    } else if (arg === "--thinking-level" && next) {
+      thinkingLevel = parseThinkingLevel(next);
+      i++;
     } else if (arg === "--delay-ms" && next) {
       delayMs = Math.max(0, Number.parseInt(next, 10));
       i++;
@@ -95,12 +118,30 @@ function parseArgs(argv: string[]): CliOptions {
     runs,
     model,
     temperature,
+    maxOutputTokens,
+    thinkingLevel,
     delayMs,
     maxCalls,
     resume,
     help,
     taskFilter,
   };
+}
+
+function parsePositiveInt(raw: string | undefined, fallback: number): number {
+  const n = Number.parseInt(raw ?? "", 10);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function parseThinkingLevel(raw: string | undefined): ThinkingLevelName | null {
+  const v = raw?.trim().toUpperCase();
+  if (!v || v === "DEFAULT") return null;
+  if ((THINKING_LEVELS as readonly string[]).includes(v)) {
+    return v as ThinkingLevelName;
+  }
+  throw new Error(
+    `Invalid thinking level "${raw}". Use one of: ${THINKING_LEVELS.join(", ")}, default.`
+  );
 }
 
 function loadDotEnvIfPresent(rootDir: string): void {
@@ -122,6 +163,10 @@ function loadDotEnvIfPresent(rootDir: string): void {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+}
+
+function isTruncated(rec: RunRecord): boolean {
+  return rec.finishReason === "MAX_TOKENS";
 }
 
 function summarizeConditionRuns(
@@ -149,6 +194,11 @@ function summarizeConditionRuns(
       (sum, r) => sum + r.usageMetadata.candidatesTokenCount,
       0
     );
+    const totalThoughtsTokens = items.reduce(
+      (sum, r) => sum + (r.usageMetadata.thoughtsTokenCount ?? 0),
+      0
+    );
+    const truncatedResponses = items.filter(isTruncated).length;
     const denom = items.length || tasksCount;
     return {
       runIndex,
@@ -159,6 +209,8 @@ function summarizeConditionRuns(
       meanInputTokens: round2(totalInputTokens / denom),
       totalInputTokens,
       totalOutputTokens,
+      totalThoughtsTokens,
+      truncatedResponses,
     };
   });
 }
@@ -196,6 +248,8 @@ export function buildSummary(
       treatmentMedianInputTokens: computeSpread(
         treatRecs.map((r) => r.usageMetadata.promptTokenCount)
       ).median,
+      baselineTruncated: baseRecs.filter(isTruncated).length,
+      treatmentTruncated: treatRecs.filter(isTruncated).length,
     };
   });
 
@@ -234,7 +288,7 @@ function writeSummaryArtifacts(resultsDir: string, summary: SummaryReport): void
   );
 
   const csvLines = [
-    "run,condition,passed_tasks,total_tasks,pass_rate_pct,mean_input_tokens,total_input_tokens,total_output_tokens",
+    "run,condition,passed_tasks,total_tasks,pass_rate_pct,mean_input_tokens,total_input_tokens,total_output_tokens,total_thoughts_tokens,truncated_responses",
     ...[...summary.baseline.runs, ...summary.treatment.runs].map((r) =>
       [
         r.runIndex,
@@ -245,6 +299,8 @@ function writeSummaryArtifacts(resultsDir: string, summary: SummaryReport): void
         r.meanInputTokens,
         r.totalInputTokens,
         r.totalOutputTokens,
+        r.totalThoughtsTokens,
+        r.truncatedResponses,
       ].join(",")
     ),
   ];
@@ -265,8 +321,20 @@ function printSummary(summary: SummaryReport): void {
       passRatePct: r.passRatePct,
       meanInputTokens: r.meanInputTokens,
       totalOutputTokens: r.totalOutputTokens,
+      thoughtsTokens: r.totalThoughtsTokens,
+      truncated: r.truncatedResponses,
     }))
   );
+
+  const truncatedTotal = [...summary.baseline.runs, ...summary.treatment.runs].reduce(
+    (sum, r) => sum + r.truncatedResponses,
+    0
+  );
+  if (truncatedTotal > 0) {
+    console.warn(
+      `[warn] ${truncatedTotal} response(s) hit MAX_TOKENS and were graded as failures. Check perTask *Truncated in summary.json; consider raising --max-output-tokens or fixing --thinking-level before reporting.`
+    );
+  }
 
   console.log("Aggregated across runs (Median [Min - Max], IQR):");
   console.table([
@@ -342,6 +410,26 @@ function tryLoadExistingRecord(
   return null;
 }
 
+/** Resumed logs must come from the same generation settings, or the conditions are no longer comparable. */
+function assertSameSettings(rec: RunRecord, opts: CliOptions, filePath: string): void {
+  const mismatches: string[] = [];
+  if (rec.model !== opts.model) mismatches.push(`model ${rec.model} vs ${opts.model}`);
+  if (rec.temperature !== opts.temperature) {
+    mismatches.push(`temperature ${rec.temperature} vs ${opts.temperature}`);
+  }
+  if ((rec.maxOutputTokens ?? null) !== opts.maxOutputTokens) {
+    mismatches.push(`maxOutputTokens ${rec.maxOutputTokens ?? "unrecorded"} vs ${opts.maxOutputTokens}`);
+  }
+  if ((rec.thinkingLevel ?? null) !== opts.thinkingLevel) {
+    mismatches.push(`thinkingLevel ${rec.thinkingLevel ?? "default/unrecorded"} vs ${opts.thinkingLevel ?? "default"}`);
+  }
+  if (mismatches.length > 0) {
+    throw new Error(
+      `Cannot --resume: ${filePath} was recorded with different settings (${mismatches.join("; ")}). Move results/runs aside or rerun with the same flags.`
+    );
+  }
+}
+
 async function runLive(
   rootDir: string,
   appDir: string,
@@ -362,11 +450,12 @@ async function runLive(
       const outDir = join(rootDir, "results", "runs", `run-${runIndex}`, condition);
       for (const task of tasks) {
         const outFile = join(outDir, `${task.id}.json`);
-        if (
-          opts.resume &&
-          tryLoadExistingRecord(outFile, runIndex, condition, task.id)
-        ) {
-          continue;
+        if (opts.resume) {
+          const existing = tryLoadExistingRecord(outFile, runIndex, condition, task.id);
+          if (existing) {
+            assertSameSettings(existing, opts, outFile);
+            continue;
+          }
         }
         plannedNewCalls++;
       }
@@ -417,6 +506,8 @@ async function runLive(
           apiKey,
           model: opts.model,
           temperature: opts.temperature,
+          maxOutputTokens: opts.maxOutputTokens,
+          thinkingLevel: opts.thinkingLevel,
           systemInstruction: built.systemInstruction,
           prompt: built.prompt,
         });
@@ -437,6 +528,9 @@ async function runLive(
           taskId: task.id,
           model: opts.model,
           temperature: opts.temperature,
+          maxOutputTokens: opts.maxOutputTokens,
+          thinkingLevel: opts.thinkingLevel,
+          ...(geminiRes.finishReason ? { finishReason: geminiRes.finishReason } : {}),
           agentsMdIncluded: built.agentsMdIncluded,
           agentsMdSha256: built.agentsMdSha256,
           systemInstruction: built.systemInstruction,
@@ -452,8 +546,13 @@ async function runLive(
         writeFileSync(outFile, JSON.stringify(record, null, 2), "utf8");
         records.push(record);
         console.log(
-          `  -> passed=${testResult.passed} inputTokens=${record.usageMetadata.promptTokenCount} outputTokens=${record.usageMetadata.candidatesTokenCount}`
+          `  -> passed=${testResult.passed} finish=${record.finishReason ?? "?"} inputTokens=${record.usageMetadata.promptTokenCount} outputTokens=${record.usageMetadata.candidatesTokenCount} thoughtsTokens=${record.usageMetadata.thoughtsTokenCount ?? 0}`
         );
+        if (isTruncated(record)) {
+          console.warn(
+            `  [warn] response truncated at maxOutputTokens=${opts.maxOutputTokens}; this attempt counts as a failure`
+          );
+        }
 
         if (opts.delayMs > 0 && newCallsDone < plannedNewCalls) {
           await sleep(opts.delayMs);

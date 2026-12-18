@@ -1,12 +1,19 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import type { GeneratedFile, UsageMetadataRecord } from "./types.ts";
 
 export interface GeminiCallResult {
   rawResponseText: string;
   usageMetadata: UsageMetadataRecord;
   generatedFiles: GeneratedFile[];
+  finishReason?: string;
   parseError?: string;
 }
+
+export const DEFAULT_MAX_OUTPUT_TOKENS = 16384;
+
+/** Thinking levels accepted by `--thinking-level` (SDK `ThinkingLevel` values). */
+export const THINKING_LEVELS = ["MINIMAL", "LOW", "MEDIUM", "HIGH"] as const;
+export type ThinkingLevelName = (typeof THINKING_LEVELS)[number];
 
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
@@ -67,6 +74,9 @@ export async function callGeminiSingleTurn(params: {
   apiKey: string;
   model: string;
   temperature: number;
+  maxOutputTokens: number;
+  /** null = model default thinking behaviour. */
+  thinkingLevel: ThinkingLevelName | null;
   systemInstruction: string;
   prompt: string;
 }): Promise<GeminiCallResult> {
@@ -81,7 +91,14 @@ export async function callGeminiSingleTurn(params: {
         config: {
           systemInstruction: params.systemInstruction,
           temperature: params.temperature,
-          maxOutputTokens: 8192,
+          maxOutputTokens: params.maxOutputTokens,
+          ...(params.thinkingLevel
+            ? {
+                thinkingConfig: {
+                  thinkingLevel: ThinkingLevel[params.thinkingLevel],
+                },
+              }
+            : {}),
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
         },
@@ -94,13 +111,16 @@ export async function callGeminiSingleTurn(params: {
         candidatesTokenCount: meta?.candidatesTokenCount ?? 0,
         totalTokenCount: meta?.totalTokenCount ?? 0,
         cachedContentTokenCount: meta?.cachedContentTokenCount ?? 0,
+        thoughtsTokenCount: meta?.thoughtsTokenCount ?? 0,
       };
+      const finishReason = response.candidates?.[0]?.finishReason;
 
       const parsed = parseGeminiFilesJson(rawResponseText);
       return {
         rawResponseText,
         usageMetadata,
         generatedFiles: parsed.generatedFiles,
+        ...(finishReason ? { finishReason: String(finishReason) } : {}),
         ...(parsed.parseError ? { parseError: parsed.parseError } : {}),
       };
     } catch (err) {

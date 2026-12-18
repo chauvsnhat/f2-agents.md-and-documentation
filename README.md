@@ -77,7 +77,12 @@ pnpm measure:live -- --runs 1 --tasks task-01,task-04
 # Custom model, delay (ms), resume interrupted run, and hard API call cap
 pnpm measure:live -- --model gemini-3.8-flash --runs 5 --delay-ms 1200 --max-calls 100 --resume
 
+# Output cap (includes thinking tokens) and a fixed thinking level for both conditions
+pnpm measure:live -- --max-output-tokens 16384 --thinking-level LOW
+
 # Print all CLI flags
 pnpm measure -- --help
 ```
+
+Every raw log records `finishReason`, `maxOutputTokens`, `thinkingLevel`, and `usageMetadata.thoughtsTokenCount`. A response that stops with `finishReason: "MAX_TOKENS"` was cut off and is graded as a failure; `summary.json` / `summary.csv` count these per run (`truncatedResponses`) and per task (`baselineTruncated` / `treatmentTruncated`). `--resume` refuses to mix logs recorded with a different model, temperature, output cap, or thinking level.
 
