@@ -64,9 +64,17 @@ To re-run live calls against the Gemini API (default 5 runs × 2 conditions × 1
 
 ```bash
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=...
+# Edit .env and set GEMINI_API_KEY=...  (measure:live loads .env automatically)
 pnpm measure:live
 ```
+
+The logs committed in `results/runs/` were recorded on 2026-12-18 with:
+
+```bash
+pnpm measure:live -- --runs 5 --thinking-level LOW --delay-ms 1200 --max-calls 100 --resume
+```
+
+(model `gemini-3.8-flash`, `temperature` 0.2, `maxOutputTokens` 16384). At the model's default thinking level, most responses were cut off at the output cap; see `REPORT.md` §4.
 
 Useful flags for testing or capping cost:
 
