@@ -1,7 +1,7 @@
 # Recorded Talk
 
 - **Video Link (Unlisted YouTube or Public Google Drive, ≤ 8 minutes):** `[PASTE_SHAREABLE_LINK_HERE]`
-- **Slides:** [`slides.pdf`](./slides.pdf) (editable: [`slides.pptx`](./slides.pptx))
+- **Slides:** [`slides.pdf`](./slides.pdf) (PowerPoint with speaker notes: [`slides.pptx`](./slides.pptx))
 
 ## Speaker Breakdown (All 3 Members Present)
 - `00:00 – 02:30` (23120069, Nguyễn Trần Quỳnh Như): Research question, baseline vs. `AGENTS.md` setup, and what was held fixed.
