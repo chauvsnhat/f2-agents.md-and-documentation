@@ -11,7 +11,7 @@ Compared with a repository without `AGENTS.md`, how much does adding a concise `
 ## Repository Layout
 
 - `benchmark-app/` — Target TypeScript web application (`OrderDesk`: React 19 + Vite + Hono + Zod + Vitest)
-- `benchmark-app/AGENTS.md` — Concise repository guide (~36 lines) included **only** in the treatment prompt
+- `benchmark-app/AGENTS.md` — Concise repository guide (24 lines) included **only** in the treatment prompt
 - `tasks/tasks.json` — 10 fixed web-app coding tasks (API endpoints, integer-cents money math, UTC analytics, React UI components)
 - `tasks/tests/` — 10 independent Vitest suites used to grade first-attempt outputs
 - `harness/` — Single-turn `@google/genai` runner, isolated sandbox verifier, and stats aggregator
@@ -29,8 +29,8 @@ Compared with a repository without `AGENTS.md`, how much does adding a concise `
 ## Quick Start (From Fresh Clone to `measure`)
 
 ```bash
-git clone <YOUR_PUBLIC_REPO_URL>
-cd <YOUR_REPO_DIR>
+git clone https://github.com/chauvsnhat/f2-agents.md-and-documentation.git
+cd f2-agents.md-and-documentation
 pnpm install
 ```
 

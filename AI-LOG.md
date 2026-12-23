@@ -5,7 +5,6 @@
 ## Tools Used
 - **Antigravity (Gemini):** Designing the experiment structure, scaffolding `benchmark-app/`, writing the 10 benchmark tasks/tests and `harness/` runner, and drafting documentation templates.
 - **Claude Code (Claude Opus 5.5):** Reviewing the harness before the live run, adding truncation and thinking-token logging, running the paid trial and the 5-run live measurement, analysing failures from the raw logs, and drafting `REPORT.md` §2–§7. Every number it wrote was checked against `results/summary.json` and the raw logs.
-- *(Add any other AI tools used by team members for slides, editing, or troubleshooting.)*
 
 ## Accepted / Changed / Rejected Entries
 

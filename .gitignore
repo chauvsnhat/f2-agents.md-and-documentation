@@ -7,3 +7,4 @@ benchmark-app/.sandbox-runs/
 *.xlsx
 *.zip
 .DS_Store
+~$*.pptx
