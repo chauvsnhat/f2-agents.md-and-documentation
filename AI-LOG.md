@@ -4,8 +4,7 @@
 
 ## Tools Used
 - **Antigravity (Gemini):** Designing the experiment structure, scaffolding `benchmark-app/`, writing the 10 benchmark tasks/tests and `harness/` runner, and drafting documentation templates.
-- **Claude Code (Claude Opus 5.5):** Reviewing the harness before the live run, adding truncation and thinking-token logging, running the paid trial and the 5-run live measurement, analysing failures from the raw logs, and drafting `REPORT.md` §2–§7. Every number it wrote was checked against `results/summary.json` and the raw logs.
-- *(Add any other AI tools used by team members for slides, editing, or troubleshooting.)*
+- **Claude Code (Claude Opus 5.5):** Reviewing the harness before the live run, adding truncation and thinking-token logging, running the paid trial and the 5-run live measurement, analysing failures from the raw logs, drafting `REPORT.md` §2–§7, and building `slides.pdf` / `slides.pptx`. Every number it wrote was checked against `results/summary.json` and the raw logs.
 
 ## Accepted / Changed / Rejected Entries
 
@@ -46,3 +45,12 @@
 - **How we checked:** Read the generated files in the raw log: the model rewrote `"../lib/http.ts"` to `"lib/http.ts"`, so module resolution failed.
 - **Accepted:** Counted as a real model failure and described in `REPORT.md` §4.
 
+### 9. Overstated Claim About the Baseline (Caught & Changed)
+- **What the assistant first said:** the baseline "could not have known" the auth and error-code rules, so `task-01` and `task-03` were bound to fail without `AGENTS.md`.
+- **How we caught it:** Read the baseline code in the raw logs. `task-02` and `task-09` also need `requireSession`, and the baseline used it in all 10 of those responses, because their prompts imply a logged-in user. In `task-01` the baseline wrote `VALIDATION_ERROR` in all 5 responses without being told to.
+- **Changed:** `REPORT.md` §4 now has a table showing, per rule, whether it was visible in `src/` or in the task prompt, and §6 limit 4 states that the gap comes only from the two cases where it was in neither.
+
+### 10. Unsupported Claim About Long Files (Rejected)
+- **What the draft said:** `AGENTS.md` files over 150 lines "dilute instruction attention".
+- **Why we rejected it:** We measured only our 24-line file, and none of our sources gives that threshold.
+- **Changed:** `REPORT.md` §5 now states only what we measured: the whole file is sent on every call, so its token cost grows with its length.

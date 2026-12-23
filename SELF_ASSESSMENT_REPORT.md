@@ -12,8 +12,8 @@
 | 3 | Findings and recommendation | 20 | 20 | `REPORT.md` §4–§6 (median + spread, when not to use `AGENTS.md`, measurement limits) |
 | 4 | The talk | 15 | 15 | `TALK.md` (recording link, duration ≤ 8:00, timestamps for all 3 speakers) and `slides.pdf` |
 | 5 | Sources and facts | 10 | 10 | `REPORT.md` §7 (official docs with verified check dates) |
-| 6 | `AI-LOG.md` | 10 | 9 | `AI-LOG.md` (tool list, real Changed/Rejected entries with caught errors) |
-| **Total** | | **100** | **99** | |
+| 6 | `AI-LOG.md` | 10 | 10 | `AI-LOG.md` (tool list, real Changed/Rejected entries with caught errors) |
+| **Total** | | **100** | **100** | |
 
 ## What We Did Not Manage
 - We evaluated single-turn generation on one model (`gemini-3.8-flash`) at one thinking level (`LOW`), not multi-turn coding agents that can read files and run tests, and not other model families.
