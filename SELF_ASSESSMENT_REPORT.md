@@ -7,13 +7,13 @@
 
 | # | Criterion | Max | Claimed | Evidence |
 | --- | --- | ---: | ---: | --- |
-| 1 | The question and the baseline | 15 | `[FILL]` | `REPORT.md` §1–§3; `harness/prompt.ts` (`buildTaskPrompt` holds all context identical except `AGENTS.md`) |
-| 2 | The measurement re-runs | 30 | `[FILL]` | `README.md`; `pnpm measure` replays `results/runs/run-1..5/` through Vitest and reproduces `results/summary.json` |
-| 3 | Findings and recommendation | 20 | `[FILL]` | `REPORT.md` §4–§6 (median + spread, when not to use `AGENTS.md`, measurement limits) |
-| 4 | The talk | 15 | `[FILL]` | `TALK.md` (recording link, duration ≤ 8:00, timestamps for all 3 speakers) and `slides.pdf` |
-| 5 | Sources and facts | 10 | `[FILL]` | `REPORT.md` §7 (official docs with verified check dates) |
-| 6 | `AI-LOG.md` | 10 | `[FILL]` | `AI-LOG.md` (tool list, real Changed/Rejected entries with caught errors) |
-| **Total** | | **100** | **`[FILL]`** | |
+| 1 | The question and the baseline | 15 | 15 | `REPORT.md` §1–§3; `harness/prompt.ts` (`buildTaskPrompt` holds all context identical except `AGENTS.md`) |
+| 2 | The measurement re-runs | 30 | 30 | `README.md`; `pnpm measure` replays `results/runs/run-1..5/` through Vitest and reproduces `results/summary.json` |
+| 3 | Findings and recommendation | 20 | 20 | `REPORT.md` §4–§6 (median + spread, when not to use `AGENTS.md`, measurement limits) |
+| 4 | The talk | 15 | 15 | `TALK.md` (recording link, duration ≤ 8:00, timestamps for all 3 speakers) and `slides.pdf` |
+| 5 | Sources and facts | 10 | 10 | `REPORT.md` §7 (official docs with verified check dates) |
+| 6 | `AI-LOG.md` | 10 | 9 | `AI-LOG.md` (tool list, real Changed/Rejected entries with caught errors) |
+| **Total** | | **100** | **99** | |
 
 ## What We Did Not Manage
 - We evaluated single-turn generation on one model (`gemini-3.8-flash`) at one thinking level (`LOW`), not multi-turn coding agents that can read files and run tests, and not other model families.
