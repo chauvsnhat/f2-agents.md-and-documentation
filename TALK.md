@@ -1,6 +1,6 @@
 # Recorded Talk
 
-- **Video Link (Unlisted YouTube or Public Google Drive, ≤ 8 minutes):** `[PASTE_SHAREABLE_LINK_HERE]`
+- **Video Link (Unlisted YouTube or Public Google Drive, ≤ 8 minutes):** https://youtu.be/ybfUZdyQ2uk
 - **Slides:** [`slides.pdf`](./slides.pdf) (PowerPoint with speaker notes: [`slides.pptx`](./slides.pptx))
 
 ## Speaker Breakdown (All 3 Members Present)
