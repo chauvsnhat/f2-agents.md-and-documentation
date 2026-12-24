@@ -3,8 +3,6 @@
 **Team:** `23120068-23120069-23120078`  
 **Topic:** F2 — `AGENTS.md` and documentation written for agents
 
-> Update the claimed marks and evidence pointers after completing your live 5-run measurement, `REPORT.md`, `slides.pdf`, and `TALK.md`. Ensure the Total matches the number in `<ID1>-<ID2>-<ID3>_<total>.zip`.
-
 | # | Criterion | Max | Claimed | Evidence |
 | --- | --- | ---: | ---: | --- |
 | 1 | The question and the baseline | 15 | 15 | `REPORT.md` §1–§3; `harness/prompt.ts` (`buildTaskPrompt` holds all context identical except `AGENTS.md`) |
